@@ -20,12 +20,12 @@ GRANT ALL PRIVILEGES ON nextcloud.* TO 'nextcloud';
 
 Install all of the PHP pieces for the site: 
 
-    sudo apt install php-fpm php8.2-curl php8.2-gd php8.2-xml php8.2-mbstring php8.2-zip php8.2-mysql php8.2-intl php8.2-bcmath php8.2-gmp php8.2-imagick imagemagick
+    sudo apt install php-fpm php8.4-curl php8.4-gd php8.4-xml php8.4-mbstring php8.4-zip php8.4-mysql php8.4-intl php8.4-bcmath php8.4-gmp php8.4-imagick imagemagick
 
 
 Then, edit the main config to change the defaults: 
 
-    sudo vim /etc/php/8.2/fpm/php.ini
+    sudo vim /etc/php/8.4/fpm/php.ini
 
 ```ini
 memory_limit = 2048M
@@ -36,7 +36,7 @@ upload_max_filesize = 2G
 
 It's also wise to install a memory cache as well: 
 
-    sudo apt install php-apcu php8.2-apcu
+    sudo apt install php-apcu php8.4-apcu
 
 Enable this for the site by adding to config.php
 
@@ -68,7 +68,7 @@ The nginx config:
 
 ```ini
 upstream php-handler {
-    server unix:/var/run/php/php8.2-fpm.sock;
+    server unix:/var/run/php/php8.4-fpm.sock;
 }
 
 server {
@@ -240,7 +240,7 @@ Make sure the service is enabled on startup:
 
 Restart php-fpm to use the new modules: 
 
-    sudo systemctl restart php8.2-fpm
+    sudo systemctl restart php8.4-fpm
 
 Then, modify the config.php file: 
 
