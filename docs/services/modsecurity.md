@@ -8,7 +8,7 @@ Default rules files are in `/usr/share/modsecurity-crs/rules/`
 
 ## Config
 
-Edit `/etc/nginx/modsecurity_includes.conf` and make sure the CRS ruleset is enabled. Both lines should be un-commented.
+Edit `/etc/nginx/modsecurity.local` and make sure the CRS ruleset is enabled. Both lines should be un-commented.
 
 ```
 include modsecurity.conf
@@ -39,7 +39,7 @@ server {
     listen 443 ssl;
     ...
     modsecurity on;
-    modsecurity_rules_file /etc/nginx/modsecurity_includes.conf;
+    modsecurity_rules_file /etc/nginx/modsecurity.local;
 }
 ```
 
@@ -62,7 +62,7 @@ Nginx should be reloaded now, for the changes to take effect.
 
 Check the log at `/var/log/nginx/modsec_audit.log`
 
-`/etc/nginx/modsecurity_includes.conf` can be edited to whitelist rules.
+`/etc/nginx/modsecurity.local` can be edited to whitelist rules.
 
 An example: For Nextcloud there are some required allowlist rules.
 
@@ -83,6 +83,8 @@ SecRule REQUEST_URI "@rx ^/(?:ocs|apps|settings)/" \
 ## Enable blocking
 
 Modsecurity does not enforce rules by default. This must be specifically enabled in `/etc/nginx/modsecurity.conf`
+
+It's a good idea to leave it on the default permissive config for a couple days or weeks and get the false positve rate down to near zero before enabling blocking.
 
 Change this line:
 
