@@ -186,7 +186,7 @@ Status for the jail: nginx-modsec
 |- Filter
 |  |- Currently failed: 0
 |  |- Total failed:     0
-|  `- File list:        /var/log/nginx/modsec_audit.log
+|  `- File list:        /var/log/nginx/error.log
 `- Actions
    |- Currently banned: 0
    |- Total banned:     0
