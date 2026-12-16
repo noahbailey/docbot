@@ -103,7 +103,7 @@ With all changes in place, reload the config.
 
 ### Verify it's working
 
-It should immediately begin banning IPs:
+It should immediately begin banning IPs. After a few hours it will look like this:
 
 ```
 $ sudo fail2ban-client status nginx-spamlog
@@ -111,12 +111,12 @@ $ sudo fail2ban-client status nginx-spamlog
 Status for the jail: nginx-spamlog
 |- Filter
 |  |- Currently failed: 2
-|  |- Total failed:     12
+|  |- Total failed:     418
 |  `- File list:        /var/log/nginx/spam.log
 `- Actions
-   |- Currently banned: 1
-   |- Total banned:     1
-   `- Banned IP list:   35.206.x.x
+   |- Currently banned: 3
+   |- Total banned:     34
+   `- Banned IP list:   192.0.2.33 198.51.100.3 203.0.113.130
 ```
 
 And should trust your IP:
@@ -153,7 +153,7 @@ Test the regex:
 
 ### Jail Config
 
-A jail tells the program who to ban. The `bantime` can be increased after a few days of testing. It's recommended to start with this low to prevent accidentally locking yourself out.
+A jail tells the program who to ban. The `bantime` should start at 10m and be increased after a few days of testing. It's recommended to start with this low to prevent accidentally locking yourself out.
 
 `/etc/fail2ban/jail.d/nginx-modsec.conf`
 
@@ -165,7 +165,7 @@ port     = http,https
 backend  = auto
 logpath  = /var/log/nginx/error.log
 
-bantime  = 10m
+bantime  = 6h
 findtime = 10m
 maxretry = 3
 ```
@@ -185,10 +185,10 @@ $ sudo fail2ban-client status nginx-modsec
 Status for the jail: nginx-modsec
 |- Filter
 |  |- Currently failed: 0
-|  |- Total failed:     0
+|  |- Total failed:     5
 |  `- File list:        /var/log/nginx/error.log
 `- Actions
    |- Currently banned: 0
-   |- Total banned:     0
+   |- Total banned:     1
    `- Banned IP list:
 ```
