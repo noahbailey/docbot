@@ -19,6 +19,18 @@ Status
 By default it only has the sshd jail.
 
 
+### Allowlist
+
+It's good practice to ensure a few IPs you control are exempt.
+
+`/etc/fail2ban/jail.local`
+
+```
+[DEFAULT]
+ignoreip = 192.168.0.0/16
+```
+
+
 ## Spam log
 
 This is a config that seperates out the requests to the default vhost, usually the box's public IP, and puts them in a dedicated "spam" log. Default vhost is only ever touched by misconfigured clients or malicious bots, so it's fairly safe to block anybody poking it.
@@ -66,8 +78,6 @@ Test the regex:
 
 A jail tells the program who to ban.
 
-This config will increase the bantime for repeat offenders to a maximum of 1 week.
-
 `/etc/fail2ban/jail.d/nginx-spamlog.conf`
 
 ```ini
@@ -78,30 +88,17 @@ port     = http,https
 backend  = auto
 logpath  = /var/log/nginx/spam.log
 
-bantime  = 1h
-findtime = 10m
+bantime  = 6h
+findtime = 30m
 maxretry = 3
-bantime.increment = true
-bantime.factor    = 1
-bantime.maxtime   = 1w
 ```
 
-### Allowlist
 
-It's good practice to ensure a few IPs you control are exempt.
-
-`/etc/fail2ban/jail.local`
-
-```
-[DEFAULT]
-ignoreip = 192.168.0.0/16
-```
+### Verify it's working
 
 With all changes in place, reload the config.
 
     sudo systemctl reload fail2ban
-
-### Verify it's working
 
 It should immediately begin banning IPs. After a few hours it will look like this:
 
@@ -166,7 +163,7 @@ backend  = auto
 logpath  = /var/log/nginx/error.log
 
 bantime  = 6h
-findtime = 10m
+findtime = 30m
 maxretry = 3
 ```
 
@@ -192,3 +189,101 @@ Status for the jail: nginx-modsec
    |- Total banned:     1
    `- Banned IP list:
 ```
+
+## Dealing with _Bastards_
+
+### Reporting badguys to abuseipdb
+
+Update the jail configs to use an "Action" that automatically narcs the IP to AbuseIPDB.com
+
+Configure the API key in `/etc/fail2ban/action.d/abuseipdb.local`
+
+```
+[Init]
+abuseipdb_apikey = XXXXX
+```
+
+See [categories](https://www.abuseipdb.com/categories) for which IDs to use for each report. 
+
+* Port Scan = 14
+* Webapp Attack = 21
+
+Example:
+
+```
+[nginx-modsec]
+...
+action = %(action_)s
+         %(action_abuseipdb)s[abuseipdb_category="21"]
+```
+
+### Reporting badguys to blocklist.de
+
+Update the config at `/etc/fail2ban/jail.local`
+
+```
+[DEFAULT]
+sender              = blocklist@example.com
+blocklist_de_apikey = YOUR_BLOCKLIST_DE_KEY
+```
+
+Config example: 
+
+```
+[nginx-modsec]
+...
+action = %(action_)s
+         %(action_blocklist_de)s
+```
+
+### Extended bans for repeat offenders
+
+Any IPs that are banned three times within one day are banned for increasingly long periods of time. 
+
+`/etc/fail2ban/jail.local`
+
+```
+[recidive]
+enabled         = true
+findtime        = 1d
+bantime         = 1w
+bantime.maxtime = 12w
+```
+
+These can also be reported.
+
+```
+[recidive]
+...
+action = %(action_)s
+         %(action_abuseipdb)s[abuseipdb_category="14,21"]
+         %(action_blocklist_de)s
+```
+
+Check status:
+
+```
+$ sudo fail2ban-client status recidive 
+
+Status for the jail: recidive
+|- Filter
+|  |- Currently failed: 28
+|  |- Total failed:     29
+|  `- File list:        /var/log/fail2ban.log
+`- Actions
+   |- Currently banned: 0
+   |- Total banned:     0
+   `- Banned IP list:
+```
+
+Check actions:
+
+
+```
+$ sudo fail2ban-client get recidive actions
+
+The jail recidive has the following actions:
+nftables, abuseipdb, blocklist_de
+```
+
+This configuration will not report IPs that get banned once, but repeat offenders will get their IPs reported to AbuseIPDB.
