@@ -8,7 +8,10 @@
 
     sudo apt install unattended-upgrades needrestart
 
-Enable the feature in `/etc/apt/apt.conf.d/20auto-upgrades`
+Enable the feature. The default file path varies by distribution:
+
+* Debian - `/etc/apt/apt.conf.d/20auto-upgrades`
+* Ubuntu - `/etc/apt/apt.conf.d/10periodic`
 
 ```
 APT::Periodic::Update-Package-Lists "1";
@@ -99,11 +102,11 @@ RandomizedDelaySec=0m
 Reload and check the config:
 
 ```
-sudo systemctl daemon-reload
-systemctl list-timers apt-daily*.timer
-NEXT                            LEFT LAST                              PASSED UNIT                    ACTIVATES                
-Mon 2026-12-21 02:30:00 EST 5h 54min Sun 2026-12-20 16:08:02 EST 4h 27min ago apt-daily.timer         apt-daily.service
-Mon 2026-12-21 03:00:00 EST       6h Sun 2026-12-20 03:00:01 EST      17h ago apt-daily-upgrade.timer apt-daily-upgrade.service
+$ sudo systemctl daemon-reload
+
+NEXT                        LEFT LAST                         PASSED UNIT                    ACTIVATES                
+Thu 2026-12-24 02:30:00 EST   9h Wed 2026-12-23 02:30:01 EST 14h ago apt-daily.timer         apt-daily.service
+Thu 2026-12-24 03:00:00 EST   9h Wed 2026-12-23 03:00:01 EST 14h ago apt-daily-upgrade.timer apt-daily-upgrade.service
 ```
 
 After an update run, check the log files:
