@@ -102,6 +102,7 @@ If you're using some sort of file storage system, pay attention to the file uplo
 
 ```
 SecRequestBodyLimitAction ProcessPartial
+SecResponseBodyLimitAction ProcessPartial
 ```
 
 
