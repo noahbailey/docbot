@@ -97,3 +97,11 @@ To:
 ```
 SecRuleEngine On
 ```
+
+If you're using some sort of file storage system, pay attention to the file upload limit as dictated by `SecRequestBodyLimit`, as it will return 403 or 413 for large file uploads. For something like Nextcloud where you're routinely uploading large media files, it may be beneficial to configure that feature to fail open. 
+
+```
+SecRequestBodyLimitAction ProcessPartial
+```
+
+
