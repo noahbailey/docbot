@@ -2,6 +2,15 @@
 
 Typically used as a reverse proxy server, though it can certainly be used to serve up static content or use PHP or any other plugin. 
 
+## Some basic hardening
+
+Prevent errors, stack traces, versions, other info leaks. Add to `nginx.conf`
+
+```
+server_tokens off;
+proxy_intercept_errors on;
+```
+
 ## Test-and-reload
 
 A quick and convenient one-liner to safely reload nginx: 
@@ -175,7 +184,7 @@ server {
     }
 
     location / {
-        return 301 http://$remote_addr$request_uri;
+        return 444;
         access_log /var/log/nginx/spam.log; 
     }
 }
@@ -195,7 +204,7 @@ server {
     }
 
     location / {
-        return 301 http://$remote_addr$request_uri;
+        return 444;
         access_log /var/log/nginx/spam.log; 
     }
 }
