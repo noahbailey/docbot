@@ -5,6 +5,7 @@ Sourced from debian wiki:
 * https://wiki.debian.org/SimplePrivateTunnelVPNWithWireGuard
 
 Assumptions:
+
 * Server is reachable by `vpn.example.com`
 * VPN network is 10.8.0.1/24
 * Server already has IP forwarding & NAT routing set up
@@ -68,6 +69,33 @@ iface wg0 inet static
     pre-up wg setconf wg0 /etc/wireguard/wg0.conf
 ```
 
+If NAT is not already configured, add this to `/etc/nftables.conf`
+
+```
+add table wireguard-nat
+table ip wireguard-nat {
+        chain prerouting {
+                type nat hook prerouting priority -100; policy accept;
+        }
+        chain postrouting {
+                type nat hook postrouting priority 100; policy accept;
+                oifname "ens5" masquerade
+        }
+}
+```
+
+Also be sure that forwarding & proxy arp are enabled. 
+
+`/etc/sysctl.conf`
+
+```
+net.ipv4.conf.all.proxy_arp = 1
+net.ipv4.ip_forward = 1
+```
+
+Apply the change: 
+
+    sudo sysctl --system
 
 ## Configure client
 
@@ -86,6 +114,16 @@ PublicKey = <content of vpn-server-public.key>
 Endpoint = vpn.example.com:55820
 AllowedIPs = 0.0.0.0/0, ::/0
 ```
+
+It may also be helpful to reduce the MTU of the client when using mobile tethering, since they do a bunch of extra weird packet mangling. 
+
+```
+[Interface]
+...
+MTU = 1384
+```
+
+This may also be adjusted in the NetworkManager GUI.
 
 ## Startup server & client
 
